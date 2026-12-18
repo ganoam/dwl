@@ -360,6 +360,7 @@ static void spawn(const Arg *arg);
 static void startdrag(struct wl_listener *listener, void *data);
 static void tag(const Arg *arg);
 static void tagmon(const Arg *arg);
+static void tagmonandfocus(const Arg *arg);
 static void tile(Monitor *m);
 static void togglebar(const Arg *arg);
 static void togglefloating(const Arg *arg);
@@ -1771,8 +1772,8 @@ focusstack(const Arg *arg)
 
 void focusdir(const Arg *arg)
 {
-	/* Focus the left, right, up, down client relative to the current focused client on selmon 
-   * If none is found there, fall back to wrap araound. 
+	/* Focus the left, right, up, down client relative to the current focused client on selmon
+   * If none is found there, fall back to wrap araound.
    * If still none is found fall back to focusstack */
 
   Client *c, *sel = focustop(selmon);
@@ -1823,11 +1824,11 @@ void focusdir(const Arg *arg)
     /* none found yet. try to wrap around then. */
     newdist = 0; /* now we're looking for the max distance, so initialize to 0 */
     if (arg->ui == 0 || arg->ui == 1) {
-      newxdist = 0; 
+      newxdist = 0;
       newydist = INT_MAX;
     } else {
       newxdist = INT_MAX;
-      newydist = 0; 
+      newydist = 0;
     }
     wl_list_for_each(c, &clients, link) {
       if (!VISIBLEON(c, selmon))
@@ -1862,7 +1863,7 @@ void focusdir(const Arg *arg)
         }
       } else if (arg->ui == 2 || arg->ui == 3) {
         /* wrap vertically: minimize xdist, maximise ydist */
-        if (xdist <= newxdist && ydist >= newydist) { 
+        if (xdist <= newxdist && ydist >= newydist) {
           newxdist = xdist;
           newydist = ydist;
           newsel = c;
@@ -3065,6 +3066,13 @@ tagmon(const Arg *arg)
 		setmon(sel, dirtomon(arg->i), 0);
 }
 
+// send window and follow with focus
+void tagmonandfocus(const Arg *arg)
+{
+  tagmon(arg);
+  focusmon(arg);
+}
+
 void
 tile(Monitor *m)
 {
@@ -3620,7 +3628,7 @@ usage:
 }
 
 static void
-bstack(Monitor *m) 
+bstack(Monitor *m)
 {
 	int w, h, mh, mx, tx, ty, tw;
 	int i, n = 0;
