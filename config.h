@@ -132,7 +132,9 @@ static const Key keys[] = {
 	{ MODKEY,                    XKB_KEY_p,           spawn,            {.v = menucmd} },
 	{ MODKEY|WLR_MODIFIER_SHIFT, XKB_KEY_Return,      spawn,            {.v = termcmd} },
   { MODKEY,                    XKB_KEY_w,           spawn,            {.v = browsercmd} },
-	{ MODKEY,                    XKB_KEY_b,           togglebar,        {0} },
+	/* dwl's togglebar is a no-op here: waybar's dwl-ipc module stubs out
+	 * toggle_visibility; SIGUSR1 is waybar's own visibility toggle. */
+	{ MODKEY,                    XKB_KEY_b,           spawn,            SHCMD("killall -SIGUSR1 waybar") },
 // 	{ MODKEY,                    XKB_KEY_j,           focusstack,       {.i = +1} },
 // 	{ MODKEY,                    XKB_KEY_k,           focusstack,       {.i = -1} },
   { MODKEY,                    XKB_KEY_h,           focusdir,         {.ui = 0} },
